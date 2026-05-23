@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pogoda</title>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      background: lavender;
+      margin: 0;
+      padding: 20px;
+      font-weight: bold;
+      font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    }
+    h1 {
+      text-align: center;
+    }
+    .l {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 0;
+    }
+    .e1 {
+      display: flex;
+      justify-content: space-between;
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border: 2px black solid;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const klucz = ""; // api
+
+    const miasta = [
+      "Warsaw",
+      "Krakow",
+      "Lodz",
+      "Wroclaw",
+      "Poznan",
+      "Gdansk",
+      "Szczecin",
+      "Bydgoszcz",
+      "Lublin",
+      "Bialystok"
+    ];
+
+    function App() {
+      const [weather, setWeather] = React.useState([]);
+
+      React.useEffect(() => {
+        const fetchWeather = async () => {
+          const results = await Promise.all(
+            miasta.map(async (m) => {
+              try {
+                const res = await fetch(
+                  `https://api.openweathermap.org/data/2.5/weather?q=${m},PL&appid=${klucz}&units=metric`
+                );
+                const dane = await res.json();
+                return {
+                  m,
+                  temp: dane.main?.temp
+                };
+              } catch {
+                return { m, temp: "Błąd" };
+              }
+            })
+          );
+          setWeather(results);
+        };
+
+        fetchWeather();
+      }
+    );
+
+      return (
+        <div>
+          <h1>Pogoda w największych miastach Polski</h1>
+          <ul className="l">
+            {weather.map((item, i) => (
+              <li key={i} className="e1">
+                <div className="m">{item.m}</div>
+                <div className="temp">
+                  {item.temp + "°C"}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App/>);
+  </script>
+</body>
+</html>
